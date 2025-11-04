@@ -24,3 +24,10 @@ Ressources mises à disposition :
 Les accès vous seront communiqués lors du démarrage du concours sur l’adresse mail du capitaine d’équipe entre 9h00 et 9h30.
 
 **ATTENTION** : A 9h00 le jeudi 06 novembre, l'accès au GIT sera fermé et vos comptes seront révoqués.
+
+main                    # [translate:Version stable, toujours fonctionnelle]
+├── feature/model-integration      # [translate:Intégration du modèle]
+├── feature/energy-tracking        # [translate:Mesure d'énergie CodeCarbon]
+├── feature/optimization-modes     # [translate:Modes baseline et optimized]
+├── feature/web-interface          # [translate:Interface web]
+└── feature/documentation          # [translate:Documentation et rapport]

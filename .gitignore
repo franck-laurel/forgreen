@@ -1,9 +1,11 @@
-
+#ignorer environment virtuel
 venv/
 
-
+#ignorer pycache
 __pycache__/
 *.pyc
 
-
+#ignorer vscode
 .vscode/
+
+

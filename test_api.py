@@ -1,6 +1,6 @@
 import requests
 
-# [translate:Envoyer une requête à l'API]
+# [Envoyer une requête à l'API]
 response = requests.post(
     'http://127.0.0.1:5000/summarize',
     json={

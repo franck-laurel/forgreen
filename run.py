@@ -12,10 +12,10 @@ if __name__ == '__main__':
     print("[translate:Endpoint]: POST /summarize")
     print("=" * 50)
     
-    # [translate:Démarrer le serveur Flask]
+    # [Démarrer le serveur Flask]
     app.run(
-        debug=True,           # [translate:Mode debug pour le développement]
-        host='127.0.0.1',     # [translate:Accessible uniquement localement]
-        port=5000,            # [translate:Port standard]
-        use_reloader=True     # [translate:Rechargement automatique du code]
+        debug=True,           # [Mode debug pour le développement]
+        host='127.0.0.1',     # [Accessible uniquement localement]
+        port=5000,            # [Port standard]
+        use_reloader=True     # [Rechargement automatique du code]
     )
