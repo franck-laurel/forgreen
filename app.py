@@ -1,58 +1,55 @@
+# app.py
 from flask import Flask, request, jsonify
-import time
+from utils.metrics import measure_once  # doit renvoyer latency_ms, energy_Wh, rss_MiB
 
-# [Initialiser l'application Flask]
 app = Flask(__name__)
 
-# [Définir l'endpoint de l'API]
-@app.route('/summarize', methods=['POST'])
+@app.post("/summarize")
 def summarize():
     """
-    [translate:Endpoint pour la résumé de texte]
-    
-    [translate:Attend JSON]:
-    {
-        "text": "[translate:Le texte à résumer]...",
-        "optimized": false  // [translate:ou] true
-    }
-    
-    [translate:Retourne]:
-    {
-        "summary": "[translate:Résumé]...",
-        "metrics": {
-            "latency_ms": 123.45,
-            "energy_wh": 0.001
-        }
-    }
+    Endpoint de résumé de texte.
+    Attend: {"text": "...", "optimized": true|false}
+    Retourne: résumé + métriques (latence, énergie, mémoire)
     """
-    
-    # [Récupérer les données d'entrée de la requête]
-    data = request.get_json()
-    
-    # [Validation: Vérifier si le texte est présent]
-    if not data or 'text' not in data:
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()
+    optimized = bool(data.get("optimized", False))
+
+    # Validations
+    if not text:
         return jsonify({"error": "Aucun texte fourni"}), 400
-    
-    text = data['text']
-    optimized = data.get('optimized', False)  # [translate:Par défaut]: False
-    
-    # [Démarrer la mesure du temps]
-    start_time = time.time()
-    
-    # TODO: [Ici viendra l'intégration du modèle plus tard]
-    # [Actuellement juste un placeholder]
-    summary = "Ceci est un résumé placeholder pour les tests"
-    
-    # [:Terminer la mesure du temps et calculer la latence]
-    latency_ms = (time.time() - start_time) * 1000
-    
-    # [Retourner la réponse]
+    if len(text) > 4000:
+        return jsonify({"error": "Texte > 4000 caractères"}), 400
+
+    # --- Fonction d'inférence (placeholder à remplacer par le vrai modèle) ---
+    def infer():
+        # TODO: remplacer par l'appel au modèle (tokenizer/generate)
+        # Placeholder ~12 mots pour respecter la contrainte 10–15
+        return "Ceci est un résumé placeholder pour tester la chaîne de mesure correctement"
+
+    # Mesure par requête autour de l'inférence
+    summary, metrics = measure_once(infer, label="optimized" if optimized else "baseline")
+
+    # Qualité: 10–15 mots
+    wc = len(summary.split())
+    quality_ok = 10 <= wc <= 15
+
+    # Compatibilité des clés selon ta version de measure_once (energy_Wh vs energy_wh)
+    energy_val = metrics.get("energy_Wh", metrics.get("energy_wh", 0.0))
+
     return jsonify({
         "summary": summary,
+        "word_count": wc,
+        "quality_ok": quality_ok,
+        "optimized": optimized,
         "metrics": {
-            "latency_ms": round(latency_ms, 2),
-            "energy_wh": 0  # [Sera implémenté plus tard avec CodeCarbon]
+            "latency_ms": round(metrics.get("latency_ms", 0.0), 2),
+            "energy_Wh": float(energy_val),
+            "rss_MiB": round(metrics.get("rss_MiB", 0.0), 2)
         }
-    })
+    }), 200
 
 
+if __name__ == "__main__":
+    # debug=True pratique en dev
+    app.run(host="127.0.0.1", port=5000, debug=True)
